@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="ms" class="">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>myOPR: Penjana Laporan Satu Halaman</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
+
+    <link rel="stylesheet" href="style.css">
+
+</head>
+<body class="bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200 transition-colors duration-300">
+
+    <div class="flex flex-col lg:flex-row min-h-screen">
+        <div id="input-panel" class="w-full lg:w-2/5 bg-white p-6 shadow-lg overflow-y-auto custom-scrollbar no-print dark:bg-gray-800">
+            <div class="flex items-center justify-between mb-6">
+                <div class="flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-blue-500 mr-3" viewBox="0 0 20 20" fill="currentColor">
+                        <path d="M17.414 2.586a2 2 0 00-2.828 0L7 10.172V13h2.828l7.586-7.586a2 2 0 000-2.828z" />
+                        <path fill-rule="evenodd" d="M2 6a2 2 0 012-2h4a1 1 0 010 2H4v10h10v-4a1 1 0 112 0v4a2 2 0 01-2 2H4a2 2 0 01-2-2V6z" clip-rule="evenodd" />
+                    </svg>
+                    <h1 class="text-2xl font-bold text-gray-800 dark:text-gray-100">myOPR</h1>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button id="open-feedback-modal-btn" title="Hantar Maklum Balas" class="px-3 py-2 bg-blue-500 text-white text-sm font-medium rounded-md hover:bg-blue-600 transition-all shadow-lg animate-pulse-sm dark:bg-blue-600 dark:hover:bg-blue-500">
+                        <i class="fas fa-comments"></i>
+                    </button>
+                    <button id="theme-toggle-btn" title="Tukar Tema" class="px-3 py-2 bg-gray-200 text-gray-700 text-sm font-medium rounded-md hover:bg-gray-300 transition-colors shadow-sm dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    <button id="reset-form-btn" title="Set Semula Borang" class="px-3 py-2 bg-gray-200 text-gray-700 text-sm font-medium rounded-md hover:bg-gray-300 transition-colors shadow-sm dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600">
+                        <i class="fas fa-undo"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="bg-sky-100 border-l-4 border-sky-500 text-sky-800 p-4 mb-6 rounded-r-lg dark:bg-sky-900/50 dark:border-sky-400 dark:text-sky-200" role="alert">
+                <div class="flex items-start">
+                    <div class="py-1 flex-shrink-0"><i class="fas fa-rocket text-2xl text-sky-500 mr-4 dark:text-sky-400"></i></div>
+                    <div class="flex-grow">
+                        <div class="flex justify-between items-center">
+                            <p class="font-bold">Projek Inovasi ICT PPD Miri</p>
+                            <div class="flex items-center space-x-2">
+                                <div id="visits-counter" class="bg-teal-100 text-teal-800 text-xs font-bold px-3 py-1 rounded-full dark:bg-teal-900 dark:text-teal-200 flex items-center shadow-inner" title="Jumlah lawatan ke laman ini">
+                                    <i class="fas fa-eye mr-1.5 text-teal-500"></i> <span>Memuatkan...</span>
+                                </div>
+                                <div id="generations-counter" class="bg-indigo-100 text-indigo-800 text-xs font-bold px-3 py-1 rounded-full dark:bg-indigo-900 dark:text-indigo-200 flex items-center shadow-inner" title="Jumlah laporan yang telah dijana oleh semua pengguna">
+                                    <i class="fas fa-file-export mr-1.5 text-indigo-500"></i> <span>Memuatkan...</span>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="text-xs mt-1">Aplikasi ini adalah projek Inovasi ICT di bawah Sektor Pengurusan PPD Miri dan sedia untuk kegunaan semua.</p>
+                    </div>
+                </div>
+            </div>
+
+            <p class="my-6 text-gray-500 dark:text-gray-400">Cipta Laporan Satu Halaman (OPR) profesional anda dalam masa 15 saat! Isikan butiran di bawah, atau biarkan AI menjana draf awal untuk anda.</p>
+
+            <form id="report-form" class="space-y-6">
+                <div>
+                    <label for="sub-tajuk" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Tajuk</label>
+                    <input type="text" id="sub-tajuk" placeholder="Masukkan tajuk di sini" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200 dark:placeholder-gray-400">
+                </div>
+
+                <div>
+                    <label for="upload-gallery-imgs" class="w-full cursor-pointer inline-flex items-center justify-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600">
+                        <i class="fas fa-images mr-2"></i>
+                        <span>Muat Naik Imej Laporan (Untuk AI)</span>
+                    </label>
+                    <input type="file" id="upload-gallery-imgs" class="hidden" accept="image/*" multiple>
+                    <div id="gallery-filenames" class="text-xs text-gray-500 dark:text-gray-400 mt-2 truncate"></div>
+                    <p id="gallery-suggestion" class="text-xs text-amber-600 dark:text-amber-400 mt-1 pl-1 hidden"></p>
+                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-1 pl-1">Muat naik sehingga 11 imej. Gambar pertama akan dianalisis oleh AI untuk membantu menjana kandungan.</p>
+                </div>
+
+
+                <div class="mt-4">
+                    <button type="button" id="global-ai-btn" class="w-full flex justify-center items-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-purple-600 hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 dark:focus:ring-offset-gray-800">
+                        <i class="fas fa-wand-magic-sparkles mr-2"></i>Jana AI OPR
+                    </button>
+                </div>
+                
+                 <div id="sections-container" class="space-y-4">
+                    <div class="bg-gray-50 p-4 rounded-lg dark:bg-gray-700/50 section-wrapper" data-section-id="objektif">
+                        <div class="flex justify-between items-center mb-2">
+                            <label for="objektif" class="block text-sm font-bold text-gray-700 dark:text-gray-200"><i class="fas fa-bullseye mr-2"></i>OBJEKTIF</label>
+                            <span class="drag-handle"><i class="fas fa-grip-vertical"></i></span>
+                        </div>
+                        <textarea id="objektif" rows="4" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200 dark:placeholder-gray-400" placeholder="Masukkan setiap objektif pada baris baru..."></textarea>
+                    </div>
+
+                    <div class="bg-gray-50 p-4 rounded-lg dark:bg-gray-700/50 section-wrapper" data-section-id="kehadiran">
+                        <div class="flex justify-between items-center mb-2">
+                            <label class="block text-sm font-bold text-gray-700 dark:text-gray-200"><i class="fas fa-users mr-2"></i>KEHADIRAN</label>
+                            <span class="drag-handle"><i class="fas fa-grip-vertical"></i></span>
+                        </div>
+                        <div id="kehadiran-list" class="space-y-2">
+                            </div>
+                        <button type="button" id="add-attendee-btn" class="mt-3 text-sm font-medium text-blue-600 hover:text-blue-800 transition-colors dark:text-blue-400 dark:hover:text-blue-300">+ Tambah Kehadiran</button>
+                    </div>
+
+                    <div class="bg-gray-50 p-4 rounded-lg dark:bg-gray-700/50 section-wrapper" data-section-id="pengisian">
+                         <div class="flex justify-between items-center mb-2">
+                            <label for="pengisian" class="block text-sm font-bold text-gray-700 dark:text-gray-200"><i class="fas fa-pencil-alt mr-2"></i>PENGISIAN</label>
+                             <span class="drag-handle"><i class="fas fa-grip-vertical"></i></span>
+                        </div>
+                        <textarea id="pengisian" rows="4" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200 dark:placeholder-gray-400" placeholder="Masukkan setiap aktiviti/pengisian pada baris baru..."></textarea>
+                    </div>
+
+                    <div class="bg-gray-50 p-4 rounded-lg dark:bg-gray-700/50 section-wrapper" data-section-id="impak">
+                        <div class="flex justify-between items-center mb-2">
+                            <label for="impak" class="block text-sm font-bold text-gray-700 dark:text-gray-200"><i class="fas fa-chart-line mr-2"></i>IMPAK</label>
+                             <span class="drag-handle"><i class="fas fa-grip-vertical"></i></span>
+                        </div>
+                        <textarea id="impak" rows="4" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200 dark:placeholder-gray-400" placeholder="Masukkan setiap impak pada baris baru..."></textarea>
+                    </div>
+
+                    <div class="bg-gray-50 p-4 rounded-lg dark:bg-gray-700/50 section-wrapper" data-section-id="refleksi">
+                        <div class="flex justify-between items-center mb-2">
+                            <label for="refleksi" class="block text-sm font-bold text-gray-700 dark:text-gray-200"><i class="fas fa-lightbulb mr-2"></i>REFLEKSI</label>
+                             <span class="drag-handle"><i class="fas fa-grip-vertical"></i></span>
+                        </div>
+                        <textarea id="refleksi" rows="4" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200 dark:placeholder-gray-400" placeholder="Masukkan setiap refleksi pada baris baru..."></textarea>
+                    </div>
+                </div>
+                 <div>
+                    <button type="button" id="add-custom-section-btn" class="w-full flex justify-center items-center py-2 px-4 border-2 border-dashed border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-500 hover:bg-gray-50 hover:border-gray-400 focus:outline-none dark:border-gray-600 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:border-gray-500">
+                        <i class="fas fa-plus mr-2"></i>Tambah Seksyen Tambahan (Maks. 3)
+                    </button>
+                </div>
+
+
+                <div class="bg-gray-50 p-4 rounded-lg dark:bg-gray-700/50">
+                    <label class="block text-sm font-bold text-gray-700 dark:text-gray-200 mb-2"><i class="fas fa-info-circle mr-2"></i>MAKLUMAT LOKASI & TARIKH</label>
+                    
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Adakah program ini diadakan di sekolah/stesen tempat anda bertugas?</label>
+                        <div class="flex items-center space-x-4 mt-2 text-gray-700 dark:text-gray-300">
+                             <label class="flex items-center text-sm"><input type="radio" name="at_assigned_school" value="ya" class="mr-2 text-blue-600 focus:ring-blue-500 dark:bg-gray-600 dark:border-gray-500" checked> Ya</label>
+                             <label class="flex items-center text-sm"><input type="radio" name="at_assigned_school" value="tidak" class="mr-2 text-blue-600 focus:ring-blue-500 dark:bg-gray-600 dark:border-gray-500"> Tidak</label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="location-input" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Lokasi Program</label>
+                        <input type="text" id="location-input" placeholder="Masukkan nama lokasi anda" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200 dark:placeholder-gray-400">
+                    </div>
+
+                    <div class="border-t border-gray-200 dark:border-gray-600 my-4"></div>
+
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Tempoh Program</label>
+                    <div class="flex items-center space-x-4 mt-2 text-gray-700 dark:text-gray-300">
+                        <label class="flex items-center text-sm"><input type="radio" name="program_duration" value="sehari" class="mr-2 text-blue-600 focus:ring-blue-500 dark:bg-gray-600 dark:border-gray-500" checked> Sehari</label>
+                        <label class="flex items-center text-sm"><input type="radio" name="program_duration" value="pelbagai-hari" class="mr-2 text-blue-600 focus:ring-blue-500 dark:bg-gray-600 dark:border-gray-500"> Beberapa Hari</label>
+                    </div>
+
+                    <div id="date-input-container" class="mt-2">
+                        <div id="single-date-container">
+                            <label for="report-date" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Tarikh</label>
+                             <div class="mt-1 flex rounded-md shadow-sm">
+                                <input type="date" id="report-date" class="block w-full px-3 py-2 bg-white border border-gray-300 rounded-l-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200" style="color-scheme: dark;">
+                                <button type="button" id="pick-single-date-btn" class="inline-flex items-center px-3 rounded-r-md border border-l-0 border-gray-300 bg-gray-50 text-gray-500 text-sm dark:bg-gray-600 dark:border-gray-600 dark:text-gray-400">
+                                    <i class="fas fa-calendar-alt"></i>
+                                </button>
+                             </div>
+                        </div>
+                        <div id="multi-date-container" class="hidden">
+                            <div class="flex items-center space-x-4">
+                                <div class="w-1/2">
+                                    <label for="report-date-start" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Tarikh Mula</label>
+                                    <div class="mt-1 flex rounded-md shadow-sm">
+                                        <input type="date" id="report-date-start" class="block w-full px-3 py-2 bg-white border border-gray-300 rounded-l-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200" style="color-scheme: dark;">
+                                        <button type="button" id="pick-start-date-btn" class="inline-flex items-center px-3 rounded-r-md border border-l-0 border-gray-300 bg-gray-50 text-gray-500 text-sm dark:bg-gray-600 dark:border-gray-600 dark:text-gray-400">
+                                            <i class="fas fa-calendar-alt"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="w-1/2">
+                                    <label for="report-date-end" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Tarikh Akhir</label>
+                                     <div class="mt-1 flex rounded-md shadow-sm">
+                                        <input type="date" id="report-date-end" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-l-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200" style="color-scheme: dark;">
+                                        <button type="button" id="pick-end-date-btn" class="inline-flex items-center px-3 rounded-r-md border border-l-0 border-gray-300 bg-gray-50 text-gray-500 text-sm dark:bg-gray-600 dark:border-gray-600 dark:text-gray-400">
+                                            <i class="fas fa-calendar-alt"></i>
+                                        </button>
+                                     </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                 <div class="bg-gray-50 p-4 rounded-lg dark:bg-gray-700/50 space-y-4">
+                    <label class="block text-sm font-bold text-gray-700 dark:text-gray-200"><i class="fas fa-user-edit mr-2"></i>DISEDIAKAN OLEH</label>
+                    <div>
+                        <label for="reporter-name" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Nama Penuh</label>
+                        <input type="text" id="reporter-name" placeholder="cth: Ali bin Abu" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200 dark:placeholder-gray-400">
+                    </div>
+                     <div>
+                        <label for="reporter-position" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Jawatan</label>
+                        <input type="text" id="reporter-position" placeholder="cth: Guru Penolong Kanan" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200 dark:placeholder-gray-400">
+                    </div>
+                     <div>
+                        <label for="reporter-organization" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Sekolah / Organisasi</label>
+                        <input type="text" id="reporter-organization" placeholder="cth: SK Taman Suria" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200 dark:placeholder-gray-400">
+                    </div>
+                     <div>
+                        <label for="reporter-photo-upload" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Foto (Pilihan)</label>
+                        <input type="file" id="reporter-photo-upload" class="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 dark:file:bg-blue-900/50 dark:file:text-blue-300 dark:hover:file:bg-blue-900" accept="image/*">
+                    </div>
+                </div>
+
+                <div>
+                    <button type="button" id="advanced-settings-toggle" class="w-full flex justify-between items-center p-4 bg-gray-50 dark:bg-gray-700/50 rounded-lg text-sm font-bold text-gray-700 dark:text-gray-200">
+                        <span><i class="fas fa-sliders-h mr-2"></i>Tetapan Lanjutan</span>
+                        <i id="advanced-settings-icon" class="fas fa-chevron-down transition-transform duration-300"></i>
+                    </button>
+                    <div id="advanced-settings-content" class="hidden mt-2 p-4 bg-gray-50 dark:bg-gray-700/50 rounded-lg space-y-6">
+                        <div>
+                            <label class="block text-sm font-bold text-gray-700 dark:text-gray-200 mb-2"><i class="fas fa-layer-group mr-2"></i>SUSUN ATUR LAPORAN</label>
+                            <div class="flex items-center space-x-4">
+                                <label class="flex items-center text-sm cursor-pointer text-gray-700 dark:text-gray-300">
+                                    <input type="radio" name="layout-choice" value="text-left" class="mr-2 text-blue-600 focus:ring-blue-500 dark:bg-gray-600 dark:border-gray-500" checked>
+                                    <span>Teks Kiri, Imej Kanan</span>
+                                </label>
+                                <label class="flex items-center text-sm cursor-pointer text-gray-700 dark:text-gray-300">
+                                    <input type="radio" name="layout-choice" value="image-left" class="mr-2 text-blue-600 focus:ring-blue-500 dark:bg-gray-600 dark:border-gray-500">
+                                    <span>Imej Kiri, Teks Kanan</span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="border-t border-gray-200 dark:border-gray-600"></div>
+
+                        <div>
+                            <label class="block text-sm font-bold text-gray-700 dark:text-gray-200 mb-2"><i class="fas fa-columns mr-2"></i>SAIZ RUANG TEKS & IMEJ</label>
+                            <div class="flex flex-col sm:flex-row items-start sm:items-center space-y-2 sm:space-y-0 sm:space-x-4">
+                                <label class="flex items-center text-sm cursor-pointer text-gray-700 dark:text-gray-300">
+                                    <input type="radio" name="gallery-size-choice" value="text-large" class="mr-2 text-blue-600 focus:ring-blue-500 dark:bg-gray-600 dark:border-gray-500" checked>
+                                    <span>Teks Lebih Besar (60%)</span>
+                                </label>
+                                <label class="flex items-center text-sm cursor-pointer text-gray-700 dark:text-gray-300">
+                                    <input type="radio" name="gallery-size-choice" value="balanced" class="mr-2 text-blue-600 focus:ring-blue-500 dark:bg-gray-600 dark:border-gray-500">
+                                    <span>Seimbang (50%)</span>
+                                </label>
+                                <label class="flex items-center text-sm cursor-pointer text-gray-700 dark:text-gray-300">
+                                    <input type="radio" name="gallery-size-choice" value="image-large" class="mr-2 text-blue-600 focus:ring-blue-500 dark:bg-gray-600 dark:border-gray-500">
+                                    <span>Imej Lebih Besar (60%)</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="border-t border-gray-200 dark:border-gray-600"></div>
+
+                        <div>
+                            <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2"><i class="fas fa-building mr-2"></i>LOGO UTAMA</label>
+                            <div class="flex items-center">
+                                <input type="checkbox" id="toggle-main-logo-cb" class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500 dark:bg-gray-600 dark:border-gray-500">
+                                <label for="toggle-main-logo-cb" class="ml-2 block text-sm text-gray-900 dark:text-gray-300">Papar Logo Utama Laporan</label>
+                            </div>
+                            <div id="logo-upload-container" class="mt-3">
+                                <div class="flex items-center">
+                                    <label for="upload-main-logo-img" class="flex-1 cursor-pointer inline-flex items-center justify-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600">
+                                        <i class="fas fa-upload mr-2"></i>
+                                        <span>Pilih Fail Logo</span>
+                                    </label>
+                                    <input type="file" id="upload-main-logo-img" data-img-id="main-logo" class="image-upload hidden" accept="image/*">
+                                    <span id="filename-main-logo" class="ml-3 text-xs text-gray-500 dark:text-gray-400 truncate w-24 text-right">Tiada fail</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="border-t border-gray-200 dark:border-gray-600"></div>
+
+                        <div>
+                            <label class="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2"><i class="fas fa-palette mr-2"></i>LATAR BELAKANG LAPORAN</label>
+                            <div class="flex items-center space-x-4 text-sm text-gray-700 dark:text-gray-300">
+                                <label><input type="radio" name="background-type" value="none" class="mr-1" checked> Tiada</label>
+                                <label><input type="radio" name="background-type" value="image" class="mr-1"> Imej</label>
+                                <label><input type="radio" name="background-type" value="color" class="mr-1"> Warna</label>
+                            </div>
+                            <div id="background-upload-container" class="hidden mt-3">
+                                <div class="flex items-center">
+                                    <label for="upload-background-img" class="flex-1 cursor-pointer inline-flex items-center justify-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-600">
+                                        <i class="fas fa-image mr-2"></i>
+                                        <span>Pilih Imej Latar</span>
+                                    </label>
+                                    <input type="file" id="upload-background-img" class="image-upload hidden" accept="image/*">
+                                    <span id="filename-background" class="ml-3 text-xs text-gray-500 dark:text-gray-400 truncate w-24 text-right">Tiada fail</span>
+                                </div>
+                            </div>
+                            <div id="background-color-container" class="hidden mt-3">
+                                <div class="flex flex-wrap gap-2" id="color-palette">
+                                    </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="space-y-4">
+                    <button type="button" id="generate-report-btn" class="w-full flex justify-center items-center py-3 px-4 border border-transparent rounded-md shadow-sm text-base font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors dark:focus:ring-offset-gray-800">
+                        <i class="fas fa-file-export mr-2"></i>Jana Laporan
+                    </button>
+
+                    <div id="action-buttons-container" class="bg-gray-50 p-4 rounded-lg hidden dark:bg-gray-700/50">
+                        <label class="block text-sm font-bold text-gray-700 dark:text-gray-200 mb-3 text-center"><i class="fas fa-share-alt mr-2"></i>Tindakan & Kongsi</label>
+                        <div class="flex justify-center items-center flex-wrap gap-4">
+                            <button id="print-button" title="Cetak Laporan" class="text-gray-500 hover:text-blue-600 text-3xl p-3 rounded-full hover:bg-blue-100 transition-all duration-200 dark:text-gray-400 dark:hover:text-blue-400 dark:hover:bg-gray-600">
+                                <i class="fas fa-print"></i>
+                            </button>
+                            <button id="pdf-button" title="Simpan ke PDF" class="text-gray-500 hover:text-red-600 text-3xl p-3 rounded-full hover:bg-red-100 transition-all duration-200 dark:text-gray-400 dark:hover:text-red-400 dark:hover:bg-gray-600">
+                                <i class="fas fa-file-pdf"></i>
+                            </button>
+                            <button id="png-button" title="Simpan ke PNG" class="text-gray-500 hover:text-purple-600 text-3xl p-3 rounded-full hover:bg-purple-100 transition-all duration-200 dark:text-gray-400 dark:hover:text-purple-400 dark:hover:bg-gray-600">
+                                <i class="fas fa-file-image"></i>
+                            </button>
+                             <button id="jpeg-button" title="Simpan ke JPEG" class="text-gray-500 hover:text-orange-600 text-3xl p-3 rounded-full hover:bg-orange-100 transition-all duration-200 dark:text-gray-400 dark:hover:text-orange-400 dark:hover:bg-gray-600">
+                                <i class="fas fa-file-image"></i>
+                            </button>
+                            <a href="#" id="telegram-button" title="Kongsi ke Telegram" class="text-gray-500 hover:text-sky-500 text-3xl p-3 rounded-full hover:bg-sky-100 transition-all duration-200 dark:text-gray-400 dark:hover:text-sky-400 dark:hover:bg-gray-600">
+                                <i class="fab fa-telegram-plane"></i>
+                            </a>
+                            <a href="#" id="whatsapp-button" title="Kongsi ke WhatsApp" class="text-gray-500 hover:text-green-500 text-3xl p-3 rounded-full hover:bg-green-100 transition-all duration-200 dark:text-gray-400 dark:hover:text-green-400 dark:hover:bg-gray-600">
+                                <i class="fab fa-whatsapp"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-blue-100 border-t-4 border-blue-500 rounded-b text-blue-900 px-4 py-3 shadow-md dark:bg-blue-900/50 dark:border-blue-400 dark:text-blue-200" role="alert">
+                  <div class="flex">
+                    <div class="py-1"><i class="fas fa-hands-helping text-blue-500 mr-4 mt-1 dark:text-blue-400"></i></div>
+                    <div>
+                      <p class="font-bold">Makluman & Sokongan Projek</p>
+                      <p class="text-xs">myOPR adalah aplikasi <strong class="font-extrabold">PERCUMA</strong> untuk kegunaan semua. Pembangunan inovasi seperti ini disokong oleh komuniti. <button type="button" id="open-donation-modal" class="font-bold text-blue-700 dark:text-blue-300 hover:underline">Sokongan ikhlas anda</button> amat kami hargai untuk membantu kami terus berkarya.</p>
+                    </div>
+                  </div>
+                </div>
+
+            </form>
+            <div class="mt-8 text-center text-xs text-gray-400 dark:text-gray-500">
+                <p>Dibangunkan oleh <a href="https://t.me/myPahan" target="_blank" class="text-blue-500 hover:underline dark:text-blue-400">Pahan</a></p>
+                <p>Sertai perkembangan projek di <a href="https://t.me/myoprmiri" target="_blank" class="text-blue-500 hover:underline dark:text-blue-400">Telegram @myoprmiri</a></p>
+                <p id="version-info">Versi 3.3</p>
+            </div>
+        </div>
+
+        <div class="flex-1 bg-gray-200 p-2 sm:p-4 lg:p-8 flex items-center justify-center dark:bg-black/50">
+            <div id="laporan-preview" class="w-full max-w-4xl bg-white shadow-2xl transform origin-top scale-[0.65] sm:scale-75 md:scale-90" style="aspect-ratio: 210 / 297;">
+                <div id="preview-content-wrapper" class="h-full w-full relative">
+                    <div id="preview-main-flex-container" class="h-full w-full flex p-4 sm:p-6 text-sm">
+                        <div id="preview-text-column" class="h-full flex flex-col pr-4 sm:pr-6 border-r-2 border-gray-100">
+                            <div class="text-center mb-2">
+                                <img id="main-logo-img" src="https://placehold.co/150x50/EFEFEF/333?text=LOGO" alt="Logo Utama" class="h-16 w-auto mx-auto mb-2 object-contain" onerror="this.onerror=null; this.src='https://placehold.co/150x50/EFEFEF/333?text=LOGO';">
+                                <h2 class="text-xl font-bold text-gray-800 uppercase">One Page Report (OPR)</h2>
+                            </div>
+                            <div class="text-center mb-2 border-t-2 border-b-2 border-gray-200 py-2">
+                                <h3 id="preview-user-title" class="text-lg font-bold uppercase text-blue-800 break-words">Tajuk Laporan Anda</h3>
+                                <p id="preview-school-name" class="text-sm font-semibold"></p>
+                                <p id="preview-report-date" class="text-sm text-gray-600"></p>
+                            </div>
+                            
+                            <div id="preview-sections-container" class="flex-grow space-y-1 overflow-y-auto custom-scrollbar pr-2">
+                                </div>
+
+                            <div class="pt-4 mt-auto border-t border-gray-100">
+                                <p class="text-[9px] font-semibold mb-2 text-gray-500">Disediakan oleh:</p>
+                                <div class="flex items-center space-x-3">
+                                    <img id="pelapor-img" src="https://placehold.co/60x60/EFEFEF/333?text=FOTO" alt="Pelapor" class="h-12 w-12 object-cover rounded-full flex-shrink-0 hidden" onerror="this.onerror=null; this.src='https://placehold.co/60x60/EFEFEF/333?text=FOTO'; this.classList.add('hidden');">
+                                    <div class="text-left">
+                                        <p id="preview-nama-pelapor" class="font-bold text-xs">NAMA PELAPOR</p>
+                                        <p id="preview-jawatan-pelapor" class="text-[10px] text-gray-600">JAWATAN</p>
+                                        <p id="preview-organisasi-pelapor" class="text-[10px] text-gray-600">ORGANISASI</p>
+                                    </div>
+                                </div>
+                                <div id="preview-footer-info" class="mt-3 hidden">
+                                     <div class="bg-gray-50 p-2 rounded-lg">
+                                        <p id="preview-serial-number" class="text-[8px] text-gray-500 text-center mb-1"></p>
+                                        <div class="flex items-center justify-center space-x-2">
+                                            <img id="preview-qr-code" src="" alt="QR Code" class="h-10 w-10">
+                                            <p class="text-[7px] text-gray-500 text-left">
+                                                OPR ini dijana oleh myOPR PPD Miri.<br>
+                                                Imbas QR ini untuk guna.<br>
+                                                Telegram: @myoprmiri
+                                            </p>
+                                        </div>
+                                     </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="image-area" class="h-full relative bg-gray-100 bg-cover bg-center rounded-r-lg">
+                            <div id="image-collage" class="absolute inset-0 p-2">
+                                 </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="feedback-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden z-50 no-print">
+        <div class="relative top-10 mx-auto p-5 border w-full max-w-3xl shadow-lg rounded-md bg-white dark:bg-gray-800 dark:border-gray-700 modal-content">
+            <div class="flex justify-between items-center border-b pb-3 mb-5 dark:border-gray-600">
+                <h3 class="text-xl leading-6 font-medium text-gray-900 dark:text-gray-100 flex items-center"><i class="fas fa-comments mr-3 text-blue-500"></i>Maklum Balas & Penambahbaikan</h3>
+                <button id="close-feedback-modal" class="p-2 -mr-2 rounded-full text-gray-400 hover:bg-gray-200 hover:text-gray-600 focus:outline-none dark:hover:bg-gray-700"><i class="fas fa-times"></i></button>
+            </div>
+
+            <div class="space-y-6">
+                <div class="bg-gray-100 dark:bg-gray-800/50 p-4 rounded-lg border border-gray-200 dark:border-gray-700">
+                    <h2 class="text-lg font-bold text-gray-800 dark:text-gray-100 mb-3 flex items-center">Hantar Komen Anda</h2>
+                    <form id="feedback-form" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="feedback-name" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Nama</label>
+                                <input type="text" id="feedback-name" placeholder="Nama anda" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200 dark:placeholder-gray-400">
+                            </div>
+                            <div>
+                                <label for="feedback-school" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Sekolah/Organisasi</label>
+                                <input type="text" id="feedback-school" placeholder="Tempat bertugas" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200 dark:placeholder-gray-400">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="feedback-comment" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Komen/Cadangan</label>
+                            <textarea id="feedback-comment" rows="3" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200 dark:placeholder-gray-400" placeholder="Apa yang boleh kami tambah baik?"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Perasaan anda menggunakan aplikasi ini?</label>
+                            <div id="feedback-feelings" class="mt-2 flex items-center justify-around bg-white dark:bg-gray-700 p-2 rounded-lg">
+                                <button type="button" class="feeling-btn text-3xl transition-transform duration-200" data-feeling="😍">😍</button>
+                                <button type="button" class="feeling-btn text-3xl transition-transform duration-200" data-feeling="😊">😊</button>
+                                <button type="button" class="feeling-btn text-3xl transition-transform duration-200" data-feeling="🤔">🤔</button>
+                                <button type="button" class="feeling-btn text-3xl transition-transform duration-200" data-feeling="😥">😥</button>
+                            </div>
+                        </div>
+                        <button type="submit" id="submit-feedback-btn" class="w-full flex justify-center items-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 dark:focus:ring-offset-gray-800">
+                            <i class="fas fa-paper-plane mr-2"></i>Hantar Maklum Balas
+                        </button>
+                    </form>
+                </div>
+                <div class="bg-gray-100 dark:bg-gray-800/50 p-4 rounded-lg border border-gray-200 dark:border-gray-700">
+                    <h2 class="text-lg font-bold text-gray-800 dark:text-gray-100 mb-3 flex items-center"><i class="fas fa-history mr-2 text-green-500"></i>Log Maklum Balas</h2>
+                    <div class="overflow-x-auto max-h-72 custom-scrollbar">
+                        <table class="w-full text-sm text-left text-gray-500 dark:text-gray-400">
+                            <thead class="text-xs text-gray-700 uppercase bg-gray-200 dark:bg-gray-700 dark:text-gray-400 sticky top-0">
+                                <tr>
+                                    <th scope="col" class="py-3 px-4">Nama & Lokasi</th>
+                                    <th scope="col" class="py-3 px-4">Komen</th>
+                                    <th scope="col" class="py-3 px-4 text-center">Tarikh & Versi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="feedback-table-body">
+                                <tr><td colspan="3" class="text-center p-4">Memuatkan maklum balas...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="donation-modal" class="fixed inset-0 bg-gray-600 bg-opacity-75 overflow-y-auto h-full w-full hidden z-50 no-print">
+        <div class="relative top-20 mx-auto p-5 border w-full max-w-md shadow-lg rounded-md bg-white dark:bg-gray-800 dark:border-gray-700 modal-content">
+             <div class="flex justify-between items-center border-b pb-3 mb-3 dark:border-gray-600">
+                <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-gray-100">Sokongan Pembangunan</h3>
+                <button id="close-donation-modal" class="p-2 -mr-2 rounded-full text-gray-400 hover:bg-gray-200 hover:text-gray-600 focus:outline-none dark:hover:bg-gray-700"><i class="fas fa-times"></i></button>
+            </div>
+            <div id="donation-content" class="text-center">
+                 <p class="text-sm text-gray-600 dark:text-gray-300 mb-4">Imbas kod QR di bawah untuk memberi sumbangan. Setiap sumbangan anda amat kami hargai.</p>
+                 <a href="https://imgbb.com/" target="_blank" rel="noopener noreferrer"><img src="https://i.ibb.co/bWjN6HD/MUHAMMAD-FARHAN-BIN-SARKAWI.png" alt="MUHAMMAD-FARHAN-BIN-SARKAWI" class="mx-auto rounded-md shadow-lg w-48 h-48 object-contain"></a>
+                 <button id="donation-confirm-btn" class="mt-4 w-full bg-green-600 text-white py-2 rounded-md hover:bg-green-700">Saya Sudah Menderma</button>
+            </div>
+            <div id="donation-thanks" class="hidden text-center">
+                 <i class="fas fa-heart text-5xl text-red-500 mb-4"></i>
+                 <h4 class="text-xl font-bold text-gray-800 dark:text-gray-100">Terima Kasih!</h4>
+                 <p class="text-sm text-gray-600 dark:text-gray-300 mt-2">Sumbangan anda membantu kami untuk terus membangunkan lebih banyak aplikasi inovatif untuk komuniti pendidikan.</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="confirmation-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden z-[60] no-print">
+        <div class="relative top-20 mx-auto p-5 border w-full max-w-md shadow-lg rounded-md bg-white dark:bg-gray-800 dark:border-gray-700 modal-content">
+            <div class="mt-3 text-center">
+                <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-yellow-100 dark:bg-yellow-900/50">
+                    <i class="fas fa-exclamation-triangle text-2xl text-yellow-500 dark:text-yellow-400"></i>
+                </div>
+                <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-gray-100 mt-2" id="confirmation-title">Pengesahan</h3>
+                <div class="mt-2 px-7 py-3">
+                    <p class="text-sm text-gray-500 dark:text-gray-400" id="confirmation-message">Adakah anda pasti?</p>
+                </div>
+                <div class="items-center px-4 py-3 flex justify-center gap-4">
+                    <button id="confirm-btn" class="px-4 py-2 bg-red-500 text-white text-base font-medium rounded-md w-24 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500">
+                        Ya
+                    </button>
+                    <button id="cancel-btn" class="px-4 py-2 bg-gray-200 text-gray-800 text-base font-medium rounded-md w-24 hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 dark:bg-gray-600 dark:text-gray-200 dark:hover:bg-gray-500">
+                        Batal
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="icon-picker-modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden z-[60] no-print">
+        <div class="relative top-20 mx-auto p-5 border w-full max-w-lg shadow-lg rounded-md bg-white dark:bg-gray-800 dark:border-gray-700 modal-content">
+            <div class="flex justify-between items-center border-b pb-3 mb-4 dark:border-gray-600">
+                <h3 class="text-lg leading-6 font-medium text-gray-900 dark:text-gray-100">Pilih Ikon</h3>
+                <button id="close-icon-picker-btn" class="p-2 -mr-2 rounded-full text-gray-400 hover:bg-gray-200 hover:text-gray-600 focus:outline-none dark:hover:bg-gray-700"><i class="fas fa-times"></i></button>
+            </div>
+            <div id="icon-grid" class="grid grid-cols-8 sm:grid-cols-10 md:grid-cols-12 gap-2 max-h-64 overflow-y-auto custom-scrollbar">
+                </div>
+        </div>
+    </div>
+
+    <div id="loading-overlay" class="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center hidden z-[70] no-print">
+        <div class="flex flex-col items-center">
+            <div class="animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-blue-400"></div>
+            <p class="text-white text-lg mt-4">AI sedang berfikir... Sila tunggu sebentar.</p>
+        </div>
+    </div>
+    
+    <div id="notification-toast" class="fixed top-5 right-5 bg-red-500 text-white py-2 px-4 rounded-lg shadow-md hidden transition-opacity duration-300 z-[80] no-print">
+        <p id="notification-message"></p>
+    </div>
+
+
+<script type="module" src="app.js"></script>
+
+</body>
+</html>
