@@ -1,0 +1,201 @@
+/* Base font and page setup for A4 printing */
+body {
+    font-family: 'Inter', 'Arial', sans-serif;
+}
+
+@page {
+    size: A4 portrait;
+    margin: 0;
+}
+
+/* Styles for printing to ensure content fits on a single A4 page */
+@media print {
+    /* Force light mode for printing */
+    .dark {
+        --tw-bg-opacity: 1 !important;
+        background-color: #fff !important;
+        color: #000 !important;
+    }
+    html.dark, body.dark {
+        background: #fff !important;
+    }
+    #laporan-preview {
+        color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+        background-image: none !important; /* Ensure no background image on print */
+        background-color: #fff !important;
+    }
+     #preview-content-wrapper {
+        background-color: transparent !important;
+        backdrop-filter: none !important;
+    }
+    
+    /* Set page dimensions for printing */
+    html, body {
+        width: 210mm;
+        height: 297mm;
+        margin: 0;
+        padding: 0;
+    }
+
+    /* Hide everything except the report preview */
+    body * {
+        visibility: hidden;
+    }
+    #laporan-preview, #laporan-preview * {
+        visibility: visible;
+    }
+    #laporan-preview {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 210mm;
+        height: 297mm;
+        box-shadow: none;
+        border: none;
+        margin: 0;
+        padding: 0;
+        transform: scale(1); 
+        font-size: 10pt;
+    }
+    #laporan-preview > div > div { /* Target the flex container */
+        padding: 15mm !important;
+    }
+    /* Adjust font sizes for print clarity */
+    #laporan-preview h2 { font-size: 18pt !important; }
+    #laporan-preview h3 { font-size: 13pt !important; }
+    #laporan-preview p { font-size: 10pt !important; }
+    #laporan-preview li, #laporan-preview .text-xs { font-size: 9pt !important; }
+    #laporan-preview #preview-nama-pelapor { font-size: 10pt !important; }
+
+    .no-print {
+        display: none;
+    }
+}
+
+/* Custom scrollbar for better aesthetics */
+.custom-scrollbar::-webkit-scrollbar {
+    width: 8px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 10px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+
+.dark .custom-scrollbar::-webkit-scrollbar-track {
+    background: #2d3748; /* gray-800 */
+}
+.dark .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: #718096; /* gray-500 */
+}
+.dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: #a0aec0; /* gray-400 */
+}
+
+/* Dynamic Grid Gallery Styles */
+#image-collage {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.5rem;
+}
+/* Make first image span full width, EXCEPT when there are exactly 2 images */
+#image-collage:not(.layout-two-images) .image-wrapper:first-child {
+    grid-column: span 2 / span 2;
+}
+/* For a 2-image layout, all items are single column to appear side-by-side */
+#image-collage.layout-two-images .image-wrapper {
+    grid-column: span 1 / span 1;
+}
+#image-collage .image-wrapper {
+    break-inside: avoid;
+    margin-bottom: 0.5rem;
+    border-radius: 0.5rem; /* Tailwind's rounded-lg */
+    overflow: hidden;
+    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1); /* Tailwind's shadow-md */
+    cursor: grab;
+}
+.dark #image-collage .image-wrapper {
+    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.5), 0 2px 4px -2px rgb(0 0 0 / 0.5);
+}
+#image-collage .image-wrapper img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+#image-collage .image-wrapper:active {
+    cursor: grabbing;
+}
+
+/* Animations */
+.modal-content {
+    animation: fadeIn 0.3s ease-out;
+}
+.input-shake {
+    animation: shake 0.5s ease-in-out;
+}
+@keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+}
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    10%, 30%, 50%, 70%, 90% { transform: translateX(-8px); }
+    20%, 40%, 60%, 80% { transform: translateX(8px); }
+}
+.feeling-btn.selected {
+    transform: scale(1.2);
+    filter: saturate(1.5);
+}
+@keyframes pulse-sm {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7);
+  }
+  70% {
+    transform: scale(1.05);
+    box-shadow: 0 0 0 10px rgba(59, 130, 246, 0);
+  }
+}
+.animate-pulse-sm {
+  animation: pulse-sm 2.5s infinite;
+}
+
+/* SortableJS Styles */
+.drag-handle {
+    cursor: grab;
+    padding: 0 10px;
+    color: #9ca3af; /* gray-400 */
+    transition: color 0.2s;
+}
+.drag-handle:hover {
+    color: #3b82f6; /* blue-500 */
+}
+.drag-handle:active {
+    cursor: grabbing;
+}
+.sortable-ghost {
+    opacity: 0.4;
+    background-color: #e0f2fe; /* blue-100 */
+    border: 2px dashed #3b82f6;
+}
+.section-wrapper {
+    transition: box-shadow 0.2s;
+}
+.section-wrapper:hover {
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.5);
+}
+
+/* Icon Picker Styles */
+.icon-picker-button {
+    transition: all 0.2s;
+}
+.icon-picker-button:hover {
+    transform: scale(1.1);
+}
